@@ -11,30 +11,29 @@ MarkSure issues and verifies academic marksheet fingerprints on Ethereum Sepolia
 >
 > **Verification:** MarkSure compares exact PDF bytes via SHA-256. A changed/re-exported PDF has a different hash. An RPC timeout or network failure is reported as unavailable, never as tampered. The verifier applies a 1.8-second RPC timeout; this is a best-effort limit, not a guarantee of network response time.
 
+## Deploy on Vercel
+
+1. Push or clone this repository into your GitHub account.
+2. In [Vercel](https://vercel.com), choose **Add New → Project**, import `vedantaher01/Marksure_updated`, and deploy. The site is static, so no build command or environment variables are required.
+3. Vercel serves `index.html` from the repository root. Once deployment finishes, Vercel provides the public URL.
+
+You can also deploy with the Vercel CLI (Node.js 18+):
+
+```sh
+npm install --global vercel@latest
+vercel login
+vercel --prod
+```
+
 ## Run locally
 
-Use Node.js 18 or newer:
+The app can be served as static files, or run with the included Node server:
 
 ```sh
 node server.js
 ```
 
 Open `http://localhost:8080`. Set `PORT` to use a different local port. The app loads ethers.js and QRCode.js from public CDNs, so those features require network access.
-
-## Build and deploy to Google Cloud Run
-
-The included Dockerfile serves the static app with a small Node HTTP server and listens on Cloud Run's `PORT` (default `8080`). With Google Cloud SDK installed and authenticated to a project with Cloud Run and Cloud Build enabled:
-
-```sh
-gcloud config set project project-8472e617-76ce-4563-b0e
-gcloud run deploy marksure \
-  --source . \
-  --project project-8472e617-76ce-4563-b0e \
-  --region asia-south1 \
-  --allow-unauthenticated
-```
-
-Cloud Run prints the public service URL after a successful deployment. This repository change does not itself deploy the service; deployment requires valid Google Cloud credentials and project permissions.
 
 ## Contract calls
 
