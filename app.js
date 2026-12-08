@@ -13,7 +13,7 @@ const $ = (id) => document.getElementById(id);
 function show(el, text, kind = "") {
   el.hidden = false;
   el.className = "result " + kind;
-  el.textContent = text; // textContent: on-chain strings are never run as HTML
+  el.textContent = text; // On-chain strings are never interpreted as HTML.
 }
 
 async function sha256(file) {
@@ -34,7 +34,7 @@ function readContract() {
 function withTimeout(promise, ms) {
   let timer;
   const limit = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error("Sepolia RPC did not answer in time. Please try again.")), ms);
+    timer = setTimeout(() => reject(new Error("Sepolia RPC did not answer within 1.8 seconds. Please retry.")), ms);
   });
   return Promise.race([promise, limit]).finally(() => clearTimeout(timer));
 }
@@ -72,10 +72,10 @@ $("issueForm").onsubmit = async (e) => {
     const file = $("issueFile").files[0];
     if (!name || !roll || !file) throw new Error("Enter name, roll number and a PDF.");
 
-    show(status, "Hashing PDF…");
+    show(status, "Hashing PDF in your browser…");
     const hash = await sha256(file);
 
-    show(status, "Connecting to MetaMask…");
+    show(status, "Connecting to MetaMask on Sepolia…");
     const signer = await connectWallet();
     const contract = new ethers.Contract(CONTRACT, ABI, signer);
 
@@ -97,7 +97,8 @@ $("issueForm").onsubmit = async (e) => {
     new QRCode($("qr"), { text: hash, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
     $("download").onclick = () => {
       const canvas = $("qr").querySelector("canvas");
-      // add a white border so scanners can read the saved image
+      if (!canvas) return;
+      // Add a white border so scanners can read the saved image.
       const out = document.createElement("canvas");
       out.width = canvas.width + 32;
       out.height = canvas.height + 32;
@@ -120,7 +121,7 @@ $("issueForm").onsubmit = async (e) => {
   }
 };
 
-// Employer Verifier (no wallet)
+// Employer Verifier (public Sepolia RPC; no wallet required)
 $("verifyFile").onchange = () => { $("hashInput").value = ""; $("verifyStatus").hidden = true; };
 $("hashInput").oninput = () => { $("verifyFile").value = ""; $("verifyStatus").hidden = true; };
 
@@ -133,9 +134,9 @@ $("verifyForm").onsubmit = async (e) => {
     const hash = file ? await sha256(file) : $("hashInput").value.trim().toLowerCase().replace(/^0x/, "");
     if (!/^[0-9a-f]{64}$/.test(hash)) throw new Error("Upload a PDF or paste a 64-character SHA-256 hash.");
 
-    show(status, "Checking the blockchain…");
+    show(status, "Checking the Sepolia blockchain…");
     const start = performance.now();
-    const [valid, details] = await withTimeout(readContract().verifyMarksheet(hash), 5000);
+    const [valid, details] = await withTimeout(readContract().verifyMarksheet(hash), 1800);
     const secs = ((performance.now() - start) / 1000).toFixed(2);
 
     show(status, valid
@@ -143,8 +144,8 @@ $("verifyForm").onsubmit = async (e) => {
       : `❌ Tampered / Invalid\nNo marksheet with this hash was issued.\nHash: ${hash}\nChecked in ${secs}s`,
       valid ? "ok" : "bad");
   } catch (err) {
-    // A network failure is not the same as a tampered document
-    show(status, "Could not check: " + (err.shortMessage || err.message));
+    // RPC/network failures are not equivalent to a tampered document.
+    show(status, "Could not verify: " + (err.shortMessage || err.message));
   } finally {
     $("verifyBtn").disabled = false;
   }

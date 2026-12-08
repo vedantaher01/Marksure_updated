@@ -3,26 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MarkSure</title>
+<meta name="theme-color" content="#f4f6fb">
+<meta name="description" content="MarkSure verifies academic marksheets on Ethereum Sepolia for PromptWars x ABC (H2S & NMIET Pune).">
+<title>MarkSure — PromptWars x ABC</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
   <h1>Mark<span>Sure</span></h1>
-  <p>Tamper-proof marksheet verification on Ethereum Sepolia</p>
+  <p>Academic marksheet verification on Ethereum Sepolia</p>
+  <p class="note">PromptWars x ABC · H2S &amp; NMIET Pune</p>
 </header>
 <main>
-  <nav role="tablist">
+  <nav role="tablist" aria-label="MarkSure tools">
     <button role="tab" id="tab-issue" aria-selected="true" aria-controls="issue">College Issuer</button>
     <button role="tab" id="tab-verify" aria-selected="false" aria-controls="verify">Employer Verifier</button>
   </nav>
 
-  <section id="issue" role="tabpanel">
+  <section id="issue" role="tabpanel" aria-labelledby="tab-issue">
     <form id="issueForm">
-      <label>Student name <input id="name" required maxlength="80"></label>
-      <label>Roll number <input id="roll" required maxlength="40"></label>
+      <label>Student name <input id="name" required maxlength="80" autocomplete="name"></label>
+      <label>Roll number <input id="roll" required maxlength="40" autocomplete="off"></label>
       <label>Marksheet (PDF) <input id="issueFile" type="file" accept="application/pdf,.pdf" required></label>
-      <p class="note">Name and roll number are stored publicly and permanently on the blockchain. Use sample data for demos.</p>
+      <p class="note">The PDF is hashed locally in your browser and is not uploaded. Student name and roll number are written publicly and permanently to the blockchain; use synthetic data for demos.</p>
       <button class="primary" id="issueBtn">Issue with MetaMask</button>
     </form>
     <div id="issueStatus" class="result" aria-live="polite" hidden></div>
@@ -32,19 +35,19 @@
     </div>
   </section>
 
-  <section id="verify" role="tabpanel" hidden>
+  <section id="verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
     <form id="verifyForm">
       <label>Marksheet (PDF) <input id="verifyFile" type="file" accept="application/pdf,.pdf"></label>
-      <label>or paste SHA-256 hash <input id="hashInput" placeholder="64 hex characters" autocomplete="off"></label>
-      <button class="primary" id="verifyBtn">Verify</button>
+      <label>or paste SHA-256 hash <input id="hashInput" placeholder="64 hex characters" autocomplete="off" spellcheck="false"></label>
+      <button class="primary" id="verifyBtn">Verify on Sepolia</button>
     </form>
-    <p class="note">No wallet needed.</p>
+    <p class="note">No wallet required. The public RPC check times out after 1.8 seconds; a timeout means the result is unavailable, not that the PDF is invalid.</p>
     <div id="verifyStatus" class="result" aria-live="polite" hidden></div>
   </section>
 </main>
 <footer>MarkSure · PromptWars x ABC (H2S &amp; NMIET Pune)</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script src="app.js" defer></script>
 </body>
 </html>
