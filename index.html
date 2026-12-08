@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarkSure</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Mark<span>Sure</span></h1>
+  <p>Tamper-proof marksheet verification on Ethereum Sepolia</p>
+</header>
+<main>
+  <nav role="tablist">
+    <button role="tab" id="tab-issue" aria-selected="true" aria-controls="issue">College Issuer</button>
+    <button role="tab" id="tab-verify" aria-selected="false" aria-controls="verify">Employer Verifier</button>
+  </nav>
+
+  <section id="issue" role="tabpanel">
+    <form id="issueForm">
+      <label>Student name <input id="name" required maxlength="80"></label>
+      <label>Roll number <input id="roll" required maxlength="40"></label>
+      <label>Marksheet (PDF) <input id="issueFile" type="file" accept="application/pdf,.pdf" required></label>
+      <p class="note">Name and roll number are stored publicly and permanently on the blockchain. Use sample data for demos.</p>
+      <button class="primary" id="issueBtn">Issue with MetaMask</button>
+    </form>
+    <div id="issueStatus" class="result" aria-live="polite" hidden></div>
+    <div id="qrBox" hidden>
+      <div id="qr"></div>
+      <button class="primary" type="button" id="download">Download QR</button>
+    </div>
+  </section>
+
+  <section id="verify" role="tabpanel" hidden>
+    <form id="verifyForm">
+      <label>Marksheet (PDF) <input id="verifyFile" type="file" accept="application/pdf,.pdf"></label>
+      <label>or paste SHA-256 hash <input id="hashInput" placeholder="64 hex characters" autocomplete="off"></label>
+      <button class="primary" id="verifyBtn">Verify</button>
+    </form>
+    <p class="note">No wallet needed.</p>
+    <div id="verifyStatus" class="result" aria-live="polite" hidden></div>
+  </section>
+</main>
+<footer>MarkSure · PromptWars x ABC (H2S &amp; NMIET Pune)</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
